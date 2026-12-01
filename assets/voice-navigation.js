@@ -240,7 +240,7 @@
   function saveDraft(value){draft=String(value||'').slice(0,1500);if(field)field.value=draft;try{sessionStorage.setItem('portfolioVoiceDraft',draft);}catch{}}
   const day=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   const currentPage=()=>location.pathname.split('/').pop()||'index.html';
-  const mapVersion=9;
+  const mapVersion=10;
   function sectionAliases(title){
     const text=normalize(title),aliases=[];
     const groups=[
@@ -277,9 +277,9 @@
   }
   function markSections(root){
     const counts=new Map();
-    return [...root.querySelectorAll('main h1,main h2,main h3,main h4,main .rdSystemCards article>span,main .professionSkillsHeading,main .skillsHeaderTitle,main [data-voice-title]')].filter(h=>!h.closest('nav,#sharedBottomNavigation,#englishSharedBottom,#roleProfessionNavigation,.professionBottomNav,.enRoleNavigation,#centralMilitaryQuickNav')).map(h=>{
+    return [...root.querySelectorAll('main h1,main h2,main h3,main h4,main [data-ai-group-title],main .rdSystemCards article>span,main .professionSkillsHeading,main .skillsHeaderTitle,main [data-voice-title]')].filter(h=>!h.closest('nav,#sharedBottomNavigation,#englishSharedBottom,#roleProfessionNavigation,.professionBottomNav,.enRoleNavigation,#centralMilitaryQuickNav')).map(h=>{
       const copy=h.cloneNode(true);copy.querySelectorAll('[aria-hidden="true"],img').forEach(el=>el.remove());
-      let title=(h.getAttribute('data-voice-title')||copy.textContent).replace(/\s+/g,' ').trim().slice(0,160);if(h.closest('.soft')&&['יכולות','יכולות וכישורים'].includes(title))title='יכולות וכישורים';const key=normalize(title);
+      let title=(h.getAttribute('data-voice-title')||h.getAttribute('data-ai-group-title')||copy.textContent).replace(/\s+/g,' ').trim().slice(0,160);if(h.closest('.soft')&&['יכולות','יכולות וכישורים'].includes(title))title='יכולות וכישורים';const key=normalize(title);
       let hash=2166136261;for(const char of key){hash^=char.charCodeAt(0);hash=Math.imul(hash,16777619);}
       const ordinal=(counts.get(key)||0)+1;counts.set(key,ordinal);
       if(!h.id||/^voice-section-\d+$/.test(h.id))h.id='voice-topic-'+(hash>>>0).toString(36)+(ordinal>1?'-'+ordinal:'');
@@ -673,7 +673,7 @@
     primeSharedAudio();requestMicrophone();
     document.querySelectorAll('#pageReadButton,#englishPageReadButton').forEach(b=>{if(b.dataset.reading==='1')b.click();});
     if(typeof request==='string'&&request){generation++;mode='listen';saveDraft(request);navigate();}else begin(false);hookStatus.textContent='מחבר ל־Make…';const id=generation;
-    siteMap().then(async mapping=>{let notified=false;try{notified=localStorage.getItem('portfolioVoiceMakeMapDate')===mapping.date;}catch{}const remap=mapping.remap||!notified;const response=await webhook('open',{remap,site_map:remap?mapping.entries:[],date:mapping.date});try{localStorage.setItem('portfolioVoiceMakeMapDate',mapping.date);}catch{}return response;}).then(()=>{if(active&&id===generation)hookStatus.textContent='Make קיבל את הלחיצה. הניווט מוכן.';}).catch(()=>{if(active&&id===generation)hookStatus.textContent='Make לא אישר את הלחיצה. אפשר עדיין לנווט באתר.';});
+    siteMap().then(async mapping=>{let notified=false;try{notified=localStorage.getItem('portfolioVoiceMakeMapDate')===mapVersion+':'+mapping.date;}catch{}const remap=mapping.remap||!notified;const response=await webhook('open',{remap,site_map:remap?mapping.entries:[],date:mapping.date});try{localStorage.setItem('portfolioVoiceMakeMapDate',mapVersion+':'+mapping.date);}catch{}return response;}).then(()=>{if(active&&id===generation)hookStatus.textContent='Make קיבל את הלחיצה. הניווט מוכן.';}).catch(()=>{if(active&&id===generation)hookStatus.textContent='Make לא אישר את הלחיצה. אפשר עדיין לנווט באתר.';});
   }
   try{const transition=JSON.parse(sessionStorage.getItem('portfolioVoiceTransition')||'null');sessionStorage.removeItem('portfolioVoiceTransition');if(transition&&Date.now()-transition.at<10000&&continuousMicrophone&&!voiceSessionEnded){showCommandFeedback('העמוד נפתח. מחדש האזנה…');commandFeedback.dataset.kind='navigation';}}catch{}
   setInterval(()=>{

@@ -48,7 +48,7 @@ if(window.PortfolioSiteSearch)return;
   const command=/(?:נו{1,3}ט|תנווט|עבור|תעבור|לך|לכי|קח אותי|העבר אותי|תעביר אותי)\s+(?:עכשיו|לשם|למקום הזה)|(?:פתח|תפתח)\s+(?:את זה|את המקום הזה)/g;
 
 const currentPage=()=>location.pathname.split('/').pop()||'index.html';
-const mapVersion=2;let entries=[],mapPromise,candidates=[];
+const mapVersion=3;let entries=[],mapPromise,candidates=[];
   function sectionAliases(title){
     const text=normalize(title),aliases=[];
     const groups=[
@@ -161,17 +161,17 @@ const english=document.documentElement.lang==='en';
 const words=english?{label:'Search this site',placeholder:'Page, section or field title',search:'Search',reset:'New search',title:'Search results',close:'Close search results',loading:'Finding pages, sections and fields…',empty:'Enter a page, section or field title.',none:'No matching destination was found. You can choose a page below or start a new search.',found:'Choose a result, or enter its number or name.',choice:'Result number or name',choose:'Go',ambiguous:'More than one result matches. Choose from the options below.',invalid:'Choose a number from the list or enter a matching name.',error:'Search could not load. Please try again.'}:{label:'חפש באתר',placeholder:'שם דף, חלק בדף או כותרת שדה',search:'חיפוש',reset:'חיפוש מחדש',title:'תוצאות חיפוש',close:'סגירת תוצאות החיפוש',loading:'מחפש דפים, חלקי דפים וכותרות שדות…',empty:'יש להזין שם דף, חלק בדף או כותרת שדה.',none:'לא נמצא יעד מתאים. ניתן לבחור דף מהרשימה או להתחיל חיפוש מחדש.',found:'בחרו תוצאה, או הקלידו את המספר או את שם המקום.',choice:'מספר אפשרות או שם מקום',choose:'מעבר',ambiguous:'יש יותר מאפשרות אחת מתאימה. בחרו מבין האפשרויות הבאות.',invalid:'יש לבחור מספר מהרשימה או להקליד שם מתאים.',error:'לא ניתן לטעון את החיפוש כרגע. נסו שוב.'};
 function baseMap(){return pages.map(([path,title,aliases])=>({path,title,aliases,kind:'page'}));}
 function markTargets(root){
- const counts=new Map(),selector='main h1,main h2,main h3,main h4,main label,main legend,main dt,main th,main p>b,main p>strong,main .professionSkillsHeading,main .skillsHeaderTitle,main .skillAbility,main .workAreaFirstRow>span,main .workAreaFollowingRow,main input[aria-label],main select[aria-label],main textarea[aria-label]';
+ const counts=new Map(),selector='main h1,main h2,main h3,main h4,main [data-ai-group-title],main label,main legend,main dt,main th,main p>b,main p>strong,main .professionSkillsHeading,main .skillsHeaderTitle,main .skillAbility,main .workAreaFirstRow>span,main .workAreaFollowingRow,main input[aria-label],main select[aria-label],main textarea[aria-label]';
  return [...root.querySelectorAll(selector)].filter(h=>!h.closest('nav,#sharedBottomNavigation,#englishSharedBottom,#roleProfessionNavigation,.professionBottomNav,.enRoleNavigation,#centralMilitaryQuickNav,#siteSearchResults')).flatMap(h=>{
   const copy=h.cloneNode(true);copy.querySelectorAll('[aria-hidden="true"],img,script,style').forEach(x=>x.remove());
-  const title=(h.getAttribute('data-voice-title')||h.getAttribute('aria-label')||copy.textContent).replace(/\s+/g,' ').trim().slice(0,180);
+  const title=(h.getAttribute('data-voice-title')||h.getAttribute('data-ai-group-title')||h.getAttribute('aria-label')||copy.textContent).replace(/\s+/g,' ').trim().slice(0,180);
   if(!title||!normalize(title))return [];
   if(h.matches('p>b,p>strong')&&!/[:：]$/.test(title))return [];
   const key=normalize(title),ordinal=(counts.get(key)||0)+1;counts.set(key,ordinal);
   let hash=2166136261;for(const char of key){hash^=char.charCodeAt(0);hash=Math.imul(hash,16777619);}
   const id='site-search-'+(hash>>>0).toString(36)+(ordinal>1?'-'+ordinal:'');
   h.dataset.siteSearchId=id;
-  const field=h.matches('label,legend,dt,th,input,select,textarea,.skillAbility,p>b,p>strong');
+  const field=h.matches('label,legend,dt,th,input,select,textarea,.skillAbility,[data-ai-group-title],p>b,p>strong');
   let context='';if(field){const heading=h.closest('article,.personalCard,.skill,.job,.experienceCard')?.querySelector('h2,h3,h4');if(heading){const c=heading.cloneNode(true);c.querySelectorAll('[aria-hidden="true"],img').forEach(x=>x.remove());context=c.textContent.replace(/\s+/g,' ').trim().slice(0,180);if(normalize(context)===key)context='';}}
   return [{title,id,field,context}];
  });
