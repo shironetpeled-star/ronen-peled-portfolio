@@ -129,7 +129,15 @@ window.__portfolioReadPosition=(()=>{
   function normalizeHebrewTopbar(){
     if(document.documentElement.lang!=='he')return;
     if(current()==='advantages.html')document.body.classList.add('advantages-page');
-    let header=document.querySelector('header.top');if(!header)return;const wasMenuOpen=!!header.querySelector('nav.open');
+    let header=document.querySelector('header.top');
+    if(header?.dataset.unifiedHebrewNav==='true')return;
+    if(!header){
+      header=document.createElement('header');
+      header.className='top';
+      document.body.prepend(header);
+    }
+    const wasMenuOpen=!!header.querySelector('nav.open');
+    header.dataset.unifiedHebrewNav='true';
     header.innerHTML='<div class="navwrap"><div class="brandBlock"><a class="brand" href="index.html"><b>רונן פלד</b><small>Product • Systems • Projects • MAGIC • Customer Success</small></a><span class="brandPhone">054-6546288</span></div><button class="menu" aria-label="תפריט">☰</button><nav></nav></div>';
     const nav=header.querySelector('nav');if(wasMenuOpen)nav.classList.add('open');
     if(innerWidth>950)nav.style.setProperty('grid-template-columns','repeat(140,minmax(0,1fr))','important');
@@ -372,7 +380,7 @@ const layout=document.createElement('style');layout.textContent='#sharedBottomNa
   function repairAll(){normalizeHebrewTopbar();ensureExperienceSkills();addRoleNavigation();standardizeRoleOverview();normalizeRoleExperienceButtons();addBottomNavigation();addExperienceBottomNavigation();addPageReadButton()}
   const run=()=>{repairAll();setTimeout(repairAll,150);setTimeout(repairAll,700)};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run,{once:true});else run();
-  if(current()!=='index.html'){const core=document.createElement('script');core.src='assets/app-core.js?v=20260901-profession-skills-header-1';core.onload=run;core.onerror=run;document.head.appendChild(core)}
+  if(current()!=='index.html'){const core=document.createElement('script');core.src='assets/app-core.js?v=20261204-stable-header';core.onload=run;core.onerror=run;document.head.appendChild(core)}
   if(current()==='experience.html'){const obs=new MutationObserver(()=>ensureExperienceSkills());obs.observe(document.documentElement,{subtree:true,childList:true});setTimeout(()=>obs.disconnect(),5000)}
 })();
 
